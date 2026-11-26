@@ -42,6 +42,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tpl button b{font-size:13px}
 .tpl button span{color:var(--ui-dim);font-size:11px;line-height:1.4}
 .tpl button[aria-pressed="true"]{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.msgs .mrow{display:flex;gap:6px;align-items:center}
+.msgs .mrow input{flex:1;min-width:0}
+.msgs .mrow button{flex:none;width:34px;padding:6px 0}
 .frames{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .frames button{background:var(--ui-raise);border:1px solid var(--ui-line);border-radius:6px;padding:5px 2px 4px;cursor:pointer;color:var(--ui-accent);display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}
 .frames button small{color:var(--ui-dim);font-size:10px}
@@ -218,6 +222,15 @@ textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:11px
 .ov.orn-f .fi{padding:0 22px}
 .ov.orn-f.ft-labeltop .fi{gap:4px}
 .ov.band-shade .pn-title{background-image:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 84%,rgba(0,0,0,.6)),var(--band-bg)!important}
+/* rotating header messages */
+.ov .mq{display:grid;overflow:hidden;line-height:1.45;padding:2px 0}
+.ov .mi{grid-area:1/1;white-space:nowrap;text-align:center;opacity:0;transform:translateY(105%);transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s ease}
+.ov .mi.on{opacity:1;transform:none}
+.ov .mi.out{opacity:0;transform:translateY(-105%)}
+.ov .mq.a-left .mi{transform:translateX(70px)}
+.ov .mq.a-left .mi.on{transform:none}
+.ov .mq.a-left .mi.out{transform:translateX(-70px)}
+.ov .mq.a-fade .mi,.ov .mq.a-fade .mi.out{transform:none}
 /* playground-only */
 .ov .ph-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.55);font-size:22px;letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .ov .ph-label small{font-size:16px;opacity:.8;font-variant-numeric:tabular-nums}
@@ -318,7 +331,9 @@ textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:11px
 
     <section class="sec">
       <h2>テキスト</h2>
-      <div class="row"><label for="t-msg">メッセージ</label><input id="t-msg" type="text" data-k="text.message"></div>
+      <div class="row"><span class="lbl">メッセージ（2つ以上あると順番に切り替わります）</span><div id="msg-list" class="msgs"></div><button class="btn" id="msg-add" type="button">＋ メッセージを追加</button></div>
+      <div class="rng" id="msg-int-row"><label for="r-mi">切り替えの間隔</label><output data-out="msgInterval"></output><input id="r-mi" type="range" min="2" max="20" step="1" data-k="msgInterval"></div>
+      <div class="row" id="msg-anim-row"><span class="lbl">切り替え方</span><div class="seg" data-seg="msgAnim"><button data-v="up">下から上へ</button><button data-v="left">右から左へ</button><button data-v="fade">フェード</button></div></div>
       <div class="row"><label for="t-v">同接（仮の値）</label><input id="t-v" type="text" data-k="text.viewers"></div>
       <div class="row"><label for="t-s">チャンネル登録者数（仮の値）</label><input id="t-s" type="text" data-k="text.subs"></div>
       <div class="row"><label for="t-t">タイトル</label><input id="t-t" type="text" data-k="text.title"></div>
@@ -395,7 +410,8 @@ const BASE={
   titleStyle:'band',headerAlign:'left',headerSize:'compact',headerGroup:'items',subsPos:'header',
   footerLayout:'row',logoMode:'blank',liveMode:'blank',commentMode:'blank',panelContent:'blank',panelWhole:'show',titleText:'show',ytId:'',yt:false,ytStyle:'cards',ytPreview:true,ytCss:null,footIcon:'none',iconImg:'',logoImg:'',reserveMascot:true,bgPattern:true,bandShade:false,
   placeholder:'checker',showGuide:true,
-  text:{message:'お祈りの際は、ハートなどを投げて頂けると嬉しいです',viewers:'0',subs:'8,153',
+  msgInterval:6,msgAnim:'up',
+  text:{messages:['お祈りの際は、ハートなどを投げて頂けると嬉しいです'],viewers:'0',subs:'8,153',
     title:'ロマンシング サガ2 リベンジオブザセブン',category:'Hard New Game 1.0.2+',category2:'オリジナル 1.0.2+（＝増殖バグ無し）',
     comments:[['H-I--san','数字は1要素と見做します。'],['H-I--san','早く決めろと言われる。'],['H-I--san','ゴールドがアクセント'],['H-I--san','あくまで参考値です。']]}
 };
@@ -428,9 +444,10 @@ function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.is
 let cfg=clone(BASE), tplId='proposal';
 if(window.RTA_PRESET){cfg=merge(cfg,window.RTA_PRESET.cfg||{});tplId=window.RTA_PRESET.tpl||null}
 try{const s=JSON.parse(localStorage.getItem('rta-ov-cfg4')||'null');if(s){cfg=merge(cfg,s.cfg||{});tplId=s.tpl||null}}catch(e){}
-cfg.liveMode='blank';cfg.titleStyle='band';TEMPLATES.forEach(t=>t.set.titleStyle='band');
+cfg.liveMode='blank';migrateMsgs();cfg.titleStyle='band';TEMPLATES.forEach(t=>t.set.titleStyle='band');
 function save(){try{localStorage.setItem('rta-ov-cfg4',JSON.stringify({cfg,tpl:tplId}))}catch(e){}}
 
+function migrateMsgs(){const t=cfg.text;if(!Array.isArray(t.messages)||!t.messages.length)t.messages=[t.message||BASE.text.messages[0]];delete t.message}
 const get=(p)=>p.split('.').reduce((o,k)=>o[k],cfg);
 function set(p,v){const ks=p.split('.');let o=cfg;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks.at(-1)]=v}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -541,7 +558,7 @@ function markup(){
   return`
   <div class="hdr${c.headerGroup==='strip'?shadow('header'):''}"${c.headerGroup==='strip'?` data-fr="header" data-fill="${fillH}"`:''}>
     <div class="hi clock${hiCls}"${hiAttr}${hiFill}><small>LIVE</small><span class="cr"><i>${ST}</i>${lv('時刻',c.liveMode==='text'?'<span class="js-clock">16:45</span>':'16:45')}<i>${ST}</i></span></div>
-    <div class="hi msg${hiCls}"${hiAttr}${hiFill}><i>${ST}</i>${esc(t.message)}<i>${ST}</i></div>
+    <div class="hi msg${hiCls}"${hiAttr}${hiFill}><i>${ST}</i><span class="mq a-${c.msgAnim}" data-interval="${c.msgInterval}">${(t.messages.filter(m=>m.trim()).length?t.messages.filter(m=>m.trim()):['']).map((m,i)=>`<span class="mi${i===0?' on':''}">${esc(m)}</span>`).join('')}</span><i>${ST}</i></div>
     <div class="hi stat${hiCls}"${hiAttr}${hiFill}><em>同接</em>${lv('同接',esc(t.viewers))}</div>
     ${subsHdr}
   </div>
@@ -594,11 +611,35 @@ function drawFrames(){
   });
   drawBG();syncYT();
 }
+function rtaRotate(root,start){
+  (window.__rtaT||[]).forEach(clearInterval);window.__rtaT=[];
+  root.querySelectorAll('.mq').forEach(function(q){
+    var items=q.querySelectorAll('.mi'),n=items.length,i=Math.min(start||0,n-1),ms=(+q.getAttribute('data-interval')||6)*1000;
+    items.forEach(function(e,k){e.classList.remove('out');e.classList.toggle('on',k===i)});
+    if(n<2)return;
+    window.__rtaT.push(setInterval(function(){
+      var a=items[i];i=(i+1)%n;var b=items[i];
+      a.classList.remove('on');a.classList.add('out');b.classList.remove('out');void b.offsetWidth;b.classList.add('on');
+      setTimeout(function(){a.classList.remove('out')},800);
+    },ms));
+  });
+}
+let msgFocus=0;
+function renderMsgList(){
+  const box=document.getElementById('msg-list'),ms=cfg.text.messages;
+  box.innerHTML=ms.map((m,i)=>`<div class="mrow"><input type="text" id="t-msg-${i}" data-mi="${i}" aria-label="メッセージ ${i+1}" value="${esc(m)}">${ms.length>1?`<button class="btn" type="button" data-mdel="${i}" aria-label="メッセージ ${i+1} を削除">×</button>`:''}</div>`).join('');
+  document.getElementById('msg-int-row').hidden=document.getElementById('msg-anim-row').hidden=ms.length<2;
+}
+document.getElementById('msg-list').addEventListener('input',e=>{const i=e.target.dataset.mi;if(i==null)return;cfg.text.messages[+i]=e.target.value;msgFocus=+i;render()});
+document.getElementById('msg-list').addEventListener('focusin',e=>{const i=e.target.dataset.mi;if(i!=null&&msgFocus!==+i){msgFocus=+i;rtaRotate(stage,msgFocus)}});
+document.getElementById('msg-list').addEventListener('click',e=>{const d=e.target.closest('[data-mdel]');if(!d)return;cfg.text.messages.splice(+d.dataset.mdel,1);msgFocus=0;renderMsgList();render()});
+document.getElementById('msg-add').onclick=()=>{cfg.text.messages.push('');renderMsgList();render();const ins=document.querySelectorAll('#msg-list input');ins[ins.length-1].focus()};
 function render(){
   const v=vars();for(const k in v)stage.style.setProperty(k,v[k]);
   stage.className=`ov ttl-${cfg.titleStyle} hdr-${cfg.headerAlign} hdrg-${cfg.headerGroup} hs-${cfg.headerSize} ft-${cfg.footerLayout}${cfg.frame.panel==='baroque'?' orn-p':''}${cfg.frame.header==='baroque'?' orn-h':''}${cfg.titleText==='hide'?' notitle':''}${cfg.bandShade?' band-shade':''}${cfg.frame.footer==='baroque'?' orn-f':''}${cfg.reserveMascot?' rsv-mascot':''}`;
   stage.innerHTML=markup();
   tick();
+  rtaRotate(stage,Math.min(msgFocus,stage.querySelectorAll('.mi').length-1));
   wrap.className='wrap ph-'+cfg.placeholder;
   requestAnimationFrame(drawFrames);
   if(document.fonts)document.fonts.ready.then(()=>requestAnimationFrame(drawFrames));
@@ -620,7 +661,7 @@ function syncUI(){
   document.querySelectorAll('.frames').forEach(box=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg.frame[box.dataset.frame])));
   document.querySelectorAll('[data-seg]').forEach(box=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===get(box.dataset.seg))));
   document.querySelectorAll('[data-k]').forEach(el=>{const v=get(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else if(document.activeElement!==el)el.value=v});
-  document.querySelectorAll('[data-out]').forEach(o=>{const k=o.dataset.out,v=cfg[k];o.textContent=k==='stroke'?v+'px':k==='corner'?v+'px':Math.round(v*100)+'%'});
+  document.querySelectorAll('[data-out]').forEach(o=>{const k=o.dataset.out,v=cfg[k];o.textContent=k==='msgInterval'?v+'秒':k==='stroke'?v+'px':k==='corner'?v+'px':Math.round(v*100)+'%'});
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tpl]');
@@ -634,7 +675,7 @@ document.addEventListener('input',e=>{
   const el=e.target;if(!el.dataset.k)return;
   let v=el.type==='checkbox'?el.checked:el.type==='range'?parseFloat(el.value):el.value;
   set(el.dataset.k,v);
-  if(!/^text\.|^colors\.|showGuide|font|^yt/.test(el.dataset.k))tplId=null;
+  if(!/^text\.|^colors\.|showGuide|font|^yt|^msg/.test(el.dataset.k))tplId=null;
   render();
 });
 
@@ -670,7 +711,7 @@ ${note}
 <style>html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}${css}</style>
 </head><body>
 ${node.outerHTML}
-<script>function t(){var d=new Date(),s=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);document.querySelectorAll('.js-clock').forEach(function(e){e.textContent=s})}t();setInterval(t,1000);<\/script>
+<script>function t(){var d=new Date(),s=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);document.querySelectorAll('.js-clock').forEach(function(e){e.textContent=s})}t();setInterval(t,1000);${rtaRotate.toString()};rtaRotate(document,0);<\/script>
 </body></html>`;
 }
 function ytPreset(style,r){
@@ -799,10 +840,10 @@ modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
 document.getElementById('b-json').onclick=()=>{const c=clone(cfg);delete c.placeholder;delete c.showGuide;copy(JSON.stringify(c,null,2))};
 document.getElementById('b-import').onclick=()=>{
   const ta=document.getElementById('t-import');
-  try{const o=JSON.parse(ta.value);cfg=merge(clone(BASE),o);tplId=null;render();say('読み込みました');ta.value=''}
+  try{const o=JSON.parse(ta.value);cfg=merge(clone(BASE),o);migrateMsgs();tplId=null;renderMsgList();render();say('読み込みました');ta.value=''}
   catch(e){say('JSONの形式が正しくありません。コピーした内容をそのまま貼り付けてください')}
 };
-render();fit();
+renderMsgList();render();fit();
 </script>
 </body>
 </html>
