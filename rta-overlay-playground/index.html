@@ -46,6 +46,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .msgs .mrow{display:flex;gap:6px;align-items:center}
 .msgs .mrow input{flex:1;min-width:0}
 .msgs .mrow button{flex:none;width:34px;padding:6px 0}
+.edbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--ui-panel);border:1px solid var(--ui-accent);border-radius:8px;padding:10px 14px}
+.edbar label{display:flex;gap:6px;align-items:center;color:var(--ui-dim)}
+.edbar select{width:auto}
+.edbar p{margin:0;flex-basis:100%;color:var(--ui-dim);line-height:1.6}
 .frames{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .frames button{background:var(--ui-raise);border:1px solid var(--ui-line);border-radius:6px;padding:5px 2px 4px;cursor:pointer;color:var(--ui-accent);display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}
 .frames button small{color:var(--ui-dim);font-size:10px}
@@ -222,6 +226,11 @@ textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:11px
 .ov.orn-f .fi{padding:0 22px}
 .ov.orn-f.ft-labeltop .fi{gap:4px}
 .ov.band-shade .pn-title{background-image:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 84%,rgba(0,0,0,.6)),var(--band-bg)!important}
+/* free layout */
+.ov.free .hdr{display:contents}
+.ov.free [data-block]{position:absolute!important;margin:0!important;right:auto!important;bottom:auto!important;flex:none!important}
+.ov .hi.msg.empty{min-width:840px}
+.ov.free .hi.msg.empty{min-width:0}
 /* rotating header messages */
 .ov .mq{display:grid;overflow:hidden;line-height:1.45;padding:2px 0}
 .ov .mi{grid-area:1/1;white-space:nowrap;text-align:center;opacity:0;transform:translateY(105%);transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s ease}
@@ -232,6 +241,16 @@ textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:11px
 .ov .mq.a-left .mi.out{transform:translateX(-70px)}
 .ov .mq.a-fade .mi,.ov .mq.a-fade .mi.out{transform:none}
 /* playground-only */
+.ov .edl{position:absolute;inset:0;z-index:50}
+.ov .egrid{position:absolute;left:0;top:0;pointer-events:none}
+.ov .eb{position:absolute;outline:3px solid rgba(110,190,255,.95);outline-offset:-1px;background:rgba(110,190,255,.10);cursor:move;touch-action:none}
+.ov .eb.sel{outline-color:#ffd166;background:rgba(255,209,102,.14)}
+.ov .eb.ovl{outline-color:#ff6b6b;background:rgba(255,107,107,.16)}
+.ov .ebl{position:absolute;left:8px;top:8px;font:700 20px/1.25 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.65);padding:4px 10px;border-radius:5px;pointer-events:none;white-space:nowrap}
+.ov .eh{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;background:#fff;border:3px solid #3aa0ff;border-radius:5px;touch-action:none}
+.ov .eh[data-h=nw]{left:0;top:0;cursor:nwse-resize}.ov .eh[data-h=n]{left:50%;top:0;cursor:ns-resize}.ov .eh[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
+.ov .eh[data-h=e]{left:100%;top:50%;cursor:ew-resize}.ov .eh[data-h=se]{left:100%;top:100%;cursor:nwse-resize}.ov .eh[data-h=s]{left:50%;top:100%;cursor:ns-resize}
+.ov .eh[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.ov .eh[data-h=w]{left:0;top:50%;cursor:ew-resize}
 .ov .ph-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.55);font-size:22px;letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .ov .ph-label small{font-size:16px;opacity:.8;font-variant-numeric:tabular-nums}
 .ov .ghost{position:absolute;border:2px dashed rgba(255,255,255,.35);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;color:rgba(255,255,255,.5);font-size:16px;line-height:1.5}
@@ -333,6 +352,7 @@ textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:11px
       <h2>テキスト</h2>
       <div class="row"><span class="lbl">メッセージ（2つ以上あると順番に切り替わります）</span><div id="msg-list" class="msgs"></div><button class="btn" id="msg-add" type="button">＋ メッセージを追加</button></div>
       <div class="rng" id="msg-int-row"><label for="r-mi">切り替えの間隔</label><output data-out="msgInterval"></output><input id="r-mi" type="range" min="2" max="20" step="1" data-k="msgInterval"></div>
+      <label class="chk"><input id="k-msgempty" type="checkbox" data-k="msgEmpty">メッセージ欄は枠だけにする（独自のメッセージHTMLを重ねる場合）</label>
       <div class="row" id="msg-anim-row"><span class="lbl">切り替え方</span><div class="seg" data-seg="msgAnim"><button data-v="up">下から上へ</button><button data-v="left">右から左へ</button><button data-v="fade">フェード</button></div></div>
       <div class="row"><label for="t-v">同接（仮の値）</label><input id="t-v" type="text" data-k="text.viewers"></div>
       <div class="row"><label for="t-s">チャンネル登録者数（仮の値）</label><input id="t-s" type="text" data-k="text.subs"></div>
@@ -358,6 +378,15 @@ textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:11px
         <button data-v="checker">透過表示</button><button data-v="dark">黒</button><button data-v="green">クロマキー</button>
       </div>
       <label class="chk"><input id="k-guide" type="checkbox" data-k="showGuide">差し込み枠とオーバーレイのガイドを表示</label>
+      <button class="btn primary" id="b-edit" type="button">レイアウトを編集</button>
+    </div>
+    <div class="edbar" id="edbar" hidden>
+      <label>グリッド<select id="s-grid"><option value="20">20px</option><option value="40">40px</option><option value="60">60px</option><option value="120">120px</option></select></label>
+      <label>枠どうしの間隔<select id="s-gap"><option value="8">8px</option><option value="12">12px</option><option value="16">16px</option><option value="24">24px</option></select></label>
+      <button class="btn" id="b-lay-ex" type="button">例：情報欄を下にまとめる</button>
+      <button class="btn" id="b-lay-reset" type="button">テンプレートの配置に戻す</button>
+      <button class="btn primary" id="b-edit-done" type="button">編集を終える</button>
+      <p>枠の中をドラッグすると移動、辺や角の白い四角をドラッグするとサイズを変えられます。位置とサイズはグリッドにスナップします。赤い枠はほかの枠と重なっています。</p>
     </div>
     <div class="wrap" id="wrap"><div class="ov" id="stage"></div></div>
     <div class="holes" id="yt-box">
@@ -410,7 +439,7 @@ const BASE={
   titleStyle:'band',headerAlign:'left',headerSize:'compact',headerGroup:'items',subsPos:'header',
   footerLayout:'row',logoMode:'blank',liveMode:'blank',commentMode:'blank',panelContent:'blank',panelWhole:'show',titleText:'show',ytId:'',yt:false,ytStyle:'cards',ytPreview:true,ytCss:null,footIcon:'none',iconImg:'',logoImg:'',reserveMascot:true,bgPattern:true,bandShade:false,
   placeholder:'checker',showGuide:true,
-  msgInterval:6,msgAnim:'up',
+  msgInterval:6,msgAnim:'up',msgEmpty:false,layout:null,grid:40,gap:16,
   text:{messages:['お祈りの際は、ハートなどを投げて頂けると嬉しいです'],viewers:'0',subs:'8,153',
     title:'ロマンシング サガ2 リベンジオブザセブン',category:'Hard New Game 1.0.2+',category2:'オリジナル 1.0.2+（＝増殖バグ無し）',
     comments:[['H-I--san','数字は1要素と見做します。'],['H-I--san','早く決めろと言われる。'],['H-I--san','ゴールドがアクセント'],['H-I--san','あくまで参考値です。']]}
@@ -533,8 +562,10 @@ function thumbSVG(style){
 /* stage markup */
 function markup(){
   const c=cfg,t=c.text,F=k=>c.frame[k],shadow=k=>F(k)==='shadow'?' fx-shadow':F(k)==='lift'?' fx-lift':'',flat=k=>F(k)==='shadow'||F(k)==='lift';
-  const hiAttr=c.headerGroup==='items'?` data-fr="header"`:'';
-  const hiCls=c.headerGroup==='items'?shadow('header'):'';
+  const free=!!c.layout,grp=free?'items':c.headerGroup;
+  const B=id=>` data-block="${id}"${free?` style="${blockPos(id)}"`:''}`;
+  const hiAttr=grp==='items'?` data-fr="header"`:'';
+  const hiCls=grp==='items'?shadow('header'):'';
   const ST='<svg class="st" viewBox="-10 -10 20 20"><path d="M0-10L1.5-1.5L10 0L1.5 1.5L0 10L-1.5 1.5L-10 0L-1.5-1.5Z" fill="currentColor"/><path d="M-5-5L0-1.3L5-5L1.3 0L5 5L0 1.3L-5 5L-1.3 0Z" fill="currentColor" opacity=".7"/></svg>';
   const WING='<path d="M52 5C32 5 22 14 22 22C22 30 32 39 52 39" style="stroke:var(--gold-lo)" stroke-width="5.5"/><path d="M52 5C32 5 22 14 22 22C22 30 32 39 52 39" stroke-width="2.4"/><circle cx="52" cy="5" r="3.4" fill="currentColor"/><circle cx="52" cy="39" r="3.4" fill="currentColor"/><path d="M12 8C4 15 4 29 12 36" stroke-width="2.6"/><path d="M59 7h7" stroke-width="1.8"/>';
   const wing=r=>`<svg class="tfl ${r?'r':'l'}" viewBox="0 0 70 44" fill="none" stroke="currentColor">${WING}</svg>`;
@@ -552,27 +583,27 @@ function markup(){
   const lv=(name,val,cls='')=>c.liveMode==='text'?`<b class="lv ${cls}">${val}</b>`:slot(name,c.liveMode,`<span class="ph-label">${val}</span>`,`lv ${cls}`,'b',false);
   const fillH=flat('header')?'raise':'deep',fillC=flat('comment')?'raise':'deep';
   const ph=(name,w,h)=>slot(name,c.panelContent,`<div class="ph-label">${name}<small class="sz"></small></div>`,'hole');
-  const hiFill=c.headerGroup==='items'?` data-fill="${fillH}"`:'';
-  const subsHdr=c.subsPos==='header'?`<div class="hi stat${hiCls}"${hiAttr}${hiFill}><em>チャンネル登録</em>${lv('チャンネル登録',esc(t.subs),'wide')}</div>`:'';
+  const hiFill=grp==='items'?` data-fill="${fillH}"`:'';
+  const subsHdr=c.subsPos==='header'?`<div class="hi stat${hiCls}"${hiAttr}${hiFill}${B('subs')}><em>チャンネル登録</em>${lv('チャンネル登録',esc(t.subs),'wide')}</div>`:'';
   const subsFt=c.subsPos==='footer'?`<div class="fi subs"><em>${FL()}チャンネル登録</em>${lv('チャンネル登録',esc(t.subs))}</div>`:'';
   return`
-  <div class="hdr${c.headerGroup==='strip'?shadow('header'):''}"${c.headerGroup==='strip'?` data-fr="header" data-fill="${fillH}"`:''}>
-    <div class="hi clock${hiCls}"${hiAttr}${hiFill}><small>LIVE</small><span class="cr"><i>${ST}</i>${lv('時刻',c.liveMode==='text'?'<span class="js-clock">16:45</span>':'16:45')}<i>${ST}</i></span></div>
-    <div class="hi msg${hiCls}"${hiAttr}${hiFill}><i>${ST}</i><span class="mq a-${c.msgAnim}" data-interval="${c.msgInterval}">${(t.messages.filter(m=>m.trim()).length?t.messages.filter(m=>m.trim()):['']).map((m,i)=>`<span class="mi${i===0?' on':''}">${esc(m)}</span>`).join('')}</span><i>${ST}</i></div>
-    <div class="hi stat${hiCls}"${hiAttr}${hiFill}><em>同接</em>${lv('同接',esc(t.viewers))}</div>
+  <div class="hdr${grp==='strip'?shadow('header'):''}"${grp==='strip'?` data-fr="header" data-fill="${fillH}"`:''}>
+    <div class="hi clock${hiCls}"${hiAttr}${hiFill}${B('clock')}><small>LIVE</small><span class="cr"><i>${ST}</i>${lv('時刻',c.liveMode==='text'?'<span class="js-clock">16:45</span>':'16:45')}<i>${ST}</i></span></div>
+    ${c.msgEmpty?`<div class="hi msg empty${hiCls}"${hiAttr}${hiFill}${B('msg')} data-live="メッセージ欄">${c.showGuide?'<div class="ph-label" style="font-size:18px">メッセージ欄（独自HTMLを重ねる）</div>':''}</div>`:`<div class="hi msg${hiCls}"${hiAttr}${hiFill}${B('msg')}><i>${ST}</i><span class="mq a-${c.msgAnim}" data-interval="${c.msgInterval}">${(t.messages.filter(m=>m.trim()).length?t.messages.filter(m=>m.trim()):['']).map((m,i)=>`<span class="mi${i===0?' on':''}">${esc(m)}</span>`).join('')}</span><i>${ST}</i></div>`}
+    <div class="hi stat${hiCls}"${hiAttr}${hiFill}${B('viewers')}><em>同接</em>${lv('同接',esc(t.viewers))}</div>
     ${subsHdr}
   </div>
   ${[['p-rta','RTA Timer','RTAタイマー',0],['p-wr','WR目安・見どころ','WR目安・見どころ',0],['p-game','GAMEPLAY','ゲーム画面',1]].map(([k,tt,nm,big])=>c.panelWhole==='show'
-    ?`<section class="pn ${k}${shadow('panel')}" data-fr="panel">${title(tt,big)}${ph(nm)}</section>`
-    :`<section class="pn ${k}">${slot(nm+'（パネルごと）',c.panelWhole,`<div class="ph-label">${nm}（パネルごと）<small class="sz"></small></div>`,'hole whole','div',false)}</section>`).join('')}
-  <div class="cms" data-live="コメント欄">${c.yt&&c.ytPreview?'<div class="ytprev" data-ghost></div>':c.showGuide?'<div class="ph-label" style="font-size:18px;outline:1px dashed rgba(255,255,255,.3)">コメント欄（連携システムで表示）</div>':''}</div>
-  <div class="ft${shadow('footer')}" data-fr="footer"${flat('footer')?' data-fill="raise"':''}>
+    ?`<section class="pn ${k}${shadow('panel')}" data-fr="panel"${B(k.slice(2))}>${title(tt,big)}${ph(nm)}</section>`
+    :`<section class="pn ${k}"${B(k.slice(2))}>${slot(nm+'（パネルごと）',c.panelWhole,`<div class="ph-label">${nm}（パネルごと）<small class="sz"></small></div>`,'hole whole','div',false)}</section>`).join('')}
+  <div class="cms" data-live="コメント欄"${B('comments')}>${c.yt&&c.ytPreview?'<div class="ytprev" data-ghost></div>':c.showGuide?'<div class="ph-label" style="font-size:18px;outline:1px dashed rgba(255,255,255,.3)">コメント欄（連携システムで表示）</div>':''}</div>
+  <div class="ft${shadow('footer')}" data-fr="footer"${flat('footer')?' data-fill="raise"':''}${B('footer')}>
     ${c.logoMode==='none'?'':slot('ゲームロゴ',c.logoMode,c.logoImg?'':'<div class="ph-label" style="font-size:16px">ゲームロゴ</div>','logo-in','div',false).replace(/(<\/div>)$/,c.logoImg?`<img class="logo-img" data-ghost src="${c.logoImg}" alt="">$1`:'$1')}
     <div class="fx"><div class="fi"><em>${FL()}タイトル</em><b>${esc(t.title)}</b></div>
     ${c.footerLayout==='labeltop'?`<div class="fi cat"><span class="l1"><em>${FL()}カテゴリ</em><b>${esc(t.category)}</b></span><b>${esc(t.category2)}</b></div>`:`<div class="fi cat"><em>${FL()}カテゴリ</em><b>${esc(t.category)}　${esc(t.category2)}</b></div>`}</div>
     ${subsFt}
   </div>
-  ${c.showGuide?`${c.reserveMascot?`<div class="ghost" data-ghost style="right:14px;bottom:12px;width:150px;height:200px">マスコット<br>（画像）</div>`:''}`:''}`;
+  ${c.showGuide&&(free||c.reserveMascot)?(free?`<div class="ghost" data-ghost${B('mascot')}>マスコット<br>（画像）</div>`:`<div class="ghost" data-ghost data-block="mascot" style="right:14px;bottom:12px;width:150px;height:200px">マスコット<br>（画像）</div>`):''}`;
 }
 
 const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
@@ -611,6 +642,71 @@ function drawFrames(){
   });
   drawBG();syncYT();
 }
+const BLOCK_NAMES={clock:'時刻',msg:'メッセージ',viewers:'同接',subs:'チャンネル登録',rta:'RTAタイマー',wr:'WR目安・見どころ',game:'ゲーム画面',comments:'コメント欄',footer:'タイトル・カテゴリ',mascot:'マスコット（ガイド）'};
+const COLS=()=>1920/cfg.grid,ROWS=()=>1080/cfg.grid;
+function clampR(r,move){
+  let{gx,gy,gw,gh}=r;gw=Math.max(1,Math.min(gw,COLS()));gh=Math.max(1,Math.min(gh,ROWS()));
+  if(move){gx=Math.max(0,Math.min(gx,COLS()-gw));gy=Math.max(0,Math.min(gy,ROWS()-gh))}
+  else{if(gx<0){gw+=gx;gx=0}if(gy<0){gh+=gy;gy=0}if(gx+gw>COLS())gw=COLS()-gx;if(gy+gh>ROWS())gh=ROWS()-gy;gw=Math.max(1,gw);gh=Math.max(1,gh)}
+  return{gx,gy,gw,gh};
+}
+function blockPos(id){
+  const u=cfg.grid,g=cfg.gap;if(!cfg.layout[id])cfg.layout[id]=id==='mascot'?clampR({gx:COLS()-4,gy:ROWS()-5,gw:4,gh:5},1):{gx:0,gy:0,gw:Math.max(1,Math.round(240/u)),gh:Math.max(1,Math.round(80/u))};
+  const r=cfg.layout[id];return`left:${r.gx*u+g/2}px;top:${r.gy*u+g/2}px;width:${r.gw*u-g}px;height:${r.gh*u-g}px`;
+}
+function captureLayout(){
+  const u=cfg.grid,g=cfg.gap,L={};
+  stage.querySelectorAll('[data-block]').forEach(el=>{const r=rectOf(el);L[el.dataset.block]=clampR({gx:Math.round((r.x-g/2)/u),gy:Math.round((r.y-g/2)/u),gw:Math.round((r.w+g)/u),gh:Math.round((r.h+g)/u)},1)});
+  return L;
+}
+let editMode=false,drag=null;
+function overlaps(L){const ids=Object.keys(L),bad=new Set();for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const a=L[ids[i]],b=L[ids[j]];if(!stage.querySelector(`[data-block="${ids[i]}"]`)||!stage.querySelector(`[data-block="${ids[j]}"]`))continue;if(a.gx<b.gx+b.gw&&b.gx<a.gx+a.gw&&a.gy<b.gy+b.gh&&b.gy<a.gy+a.gh){bad.add(ids[i]);bad.add(ids[j])}}return bad}
+function boxHTML(id){const r=cfg.layout[id],u=cfg.grid,g=cfg.gap;return`<div class="eb" data-id="${id}" style="${blockPos(id)}"><span class="ebl">${BLOCK_NAMES[id]||id}　${r.gw*u-g}×${r.gh*u-g}</span>${['nw','n','ne','e','se','s','sw','w'].map(h=>`<i class="eh" data-h="${h}"></i>`).join('')}</div>`}
+function buildEditLayer(){
+  document.getElementById('edbar').hidden=!editMode;
+  const b=document.getElementById('b-edit');b.textContent=cfg.layout?'レイアウトを編集（自由配置中）':'レイアウトを編集';b.hidden=editMode;
+  if(!editMode||!cfg.layout)return;
+  const u=cfg.grid,bad=overlaps(cfg.layout),ids=[...stage.querySelectorAll('[data-block]')].map(e=>e.dataset.block);
+  stage.insertAdjacentHTML('beforeend',`<div class="edl" data-ghost><svg class="egrid" width="1920" height="1080"><defs><pattern id="egp" width="${u}" height="${u}" patternUnits="userSpaceOnUse"><path d="M${u} 0V${u}H0" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#egp)"/></svg>${ids.map(boxHTML).join('')}</div>`);
+  stage.querySelectorAll('.eb').forEach(e=>e.classList.toggle('ovl',bad.has(e.dataset.id)));
+  if(drag&&drag.id)stage.querySelector(`.eb[data-id="${drag.id}"]`)?.classList.add('sel');
+}
+function applyBlock(id){
+  const pos=blockPos(id),el=stage.querySelector(`[data-block="${id}"]`),bx=stage.querySelector(`.eb[data-id="${id}"]`);
+  if(el)el.setAttribute('style',pos);if(bx){bx.setAttribute('style',pos);const r=cfg.layout[id];bx.querySelector('.ebl').textContent=`${BLOCK_NAMES[id]||id}　${r.gw*cfg.grid-cfg.gap}×${r.gh*cfg.grid-cfg.gap}`}
+  const bad=overlaps(cfg.layout);stage.querySelectorAll('.eb').forEach(e=>e.classList.toggle('ovl',bad.has(e.dataset.id)));
+}
+stage.addEventListener('pointerdown',e=>{
+  const box=e.target.closest('.eb');if(!box||!editMode)return;e.preventDefault();
+  drag={id:box.dataset.id,h:e.target.dataset.h||'move',sx:e.clientX,sy:e.clientY,r0:{...cfg.layout[box.dataset.id]},moved:false};
+  box.setPointerCapture(e.pointerId);stage.querySelectorAll('.eb').forEach(b=>b.classList.toggle('sel',b===box));
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag)return;const sc=wrap.clientWidth/1920,u=cfg.grid,h=drag.h;
+  const dx=Math.round((e.clientX-drag.sx)/sc/u),dy=Math.round((e.clientY-drag.sy)/sc/u);
+  let{gx,gy,gw,gh}=drag.r0;
+  if(h==='move'){gx+=dx;gy+=dy}else{if(h.includes('w')){gx+=dx;gw-=dx}if(h.includes('e'))gw+=dx;if(h.includes('n')){gy+=dy;gh-=dy}if(h.includes('s'))gh+=dy;
+    if(gw<1){if(h.includes('w'))gx-=1-gw;gw=1}if(gh<1){if(h.includes('n'))gy-=1-gh;gh=1}}
+  const r=clampR({gx,gy,gw,gh},h==='move'),o=cfg.layout[drag.id];
+  if(r.gx!==o.gx||r.gy!==o.gy||r.gw!==o.gw||r.gh!==o.gh){cfg.layout[drag.id]=r;drag.moved=true;applyBlock(drag.id)}
+});
+function endDrag(){if(!drag)return;const m=drag.moved;drag=null;if(m){tplId=null;render()}}
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+document.getElementById('b-edit').onclick=()=>{if(!cfg.layout)cfg.layout=captureLayout();editMode=true;render()};
+document.getElementById('b-edit-done').onclick=()=>{editMode=false;render()};
+document.getElementById('b-lay-reset').onclick=()=>{cfg.layout=null;editMode=false;render();say('テンプレートの配置に戻しました')};
+document.getElementById('b-lay-ex').onclick=()=>{
+  cfg.grid=40;cfg.gap=16;cfg.subsPos='header';
+  cfg.layout={rta:{gx:0,gy:0,gw:15,gh:12},wr:{gx:0,gy:12,gw:15,gh:8},game:{gx:15,gy:0,gw:33,gh:20},
+    clock:{gx:0,gy:20,gw:6,gh:2},msg:{gx:6,gy:20,gw:16,gh:2},viewers:{gx:22,gy:20,gw:8,gh:2},subs:{gx:30,gy:20,gw:12,gh:2},
+    comments:{gx:0,gy:22,gw:42,gh:2},footer:{gx:0,gy:24,gw:42,gh:3},mascot:{gx:42,gy:20,gw:6,gh:7}};
+  tplId=null;render();say('情報欄を下にまとめた配置にしました');
+};
+document.getElementById('s-grid').addEventListener('change',e=>{
+  const nu=+e.target.value,ou=cfg.grid;if(cfg.layout){for(const k in cfg.layout){const r=cfg.layout[k];cfg.layout[k]={gx:Math.round(r.gx*ou/nu),gy:Math.round(r.gy*ou/nu),gw:Math.max(1,Math.round(r.gw*ou/nu)),gh:Math.max(1,Math.round(r.gh*ou/nu))}}}
+  cfg.grid=nu;if(cfg.layout)for(const k in cfg.layout)cfg.layout[k]=clampR(cfg.layout[k],1);render();
+});
+document.getElementById('s-gap').addEventListener('change',e=>{cfg.gap=+e.target.value;render()});
 function rtaRotate(root,start){
   (window.__rtaT||[]).forEach(clearInterval);window.__rtaT=[];
   root.querySelectorAll('.mq').forEach(function(q){
@@ -636,10 +732,12 @@ document.getElementById('msg-list').addEventListener('click',e=>{const d=e.targe
 document.getElementById('msg-add').onclick=()=>{cfg.text.messages.push('');renderMsgList();render();const ins=document.querySelectorAll('#msg-list input');ins[ins.length-1].focus()};
 function render(){
   const v=vars();for(const k in v)stage.style.setProperty(k,v[k]);
-  stage.className=`ov ttl-${cfg.titleStyle} hdr-${cfg.headerAlign} hdrg-${cfg.headerGroup} hs-${cfg.headerSize} ft-${cfg.footerLayout}${cfg.frame.panel==='baroque'?' orn-p':''}${cfg.frame.header==='baroque'?' orn-h':''}${cfg.titleText==='hide'?' notitle':''}${cfg.bandShade?' band-shade':''}${cfg.frame.footer==='baroque'?' orn-f':''}${cfg.reserveMascot?' rsv-mascot':''}`;
+  stage.className=`ov ttl-${cfg.titleStyle} hdr-${cfg.headerAlign} hdrg-${cfg.layout?'items':cfg.headerGroup}${cfg.layout?' free':''} hs-${cfg.headerSize} ft-${cfg.footerLayout}${cfg.frame.panel==='baroque'?' orn-p':''}${cfg.frame.header==='baroque'?' orn-h':''}${cfg.titleText==='hide'?' notitle':''}${cfg.bandShade?' band-shade':''}${cfg.frame.footer==='baroque'?' orn-f':''}${cfg.reserveMascot?' rsv-mascot':''}`;
   stage.innerHTML=markup();
   tick();
   rtaRotate(stage,Math.min(msgFocus,stage.querySelectorAll('.mi').length-1));
+  document.getElementById('s-grid').value=cfg.grid;document.getElementById('s-gap').value=cfg.gap;
+  buildEditLayer();
   wrap.className='wrap ph-'+cfg.placeholder;
   requestAnimationFrame(drawFrames);
   if(document.fonts)document.fonts.ready.then(()=>requestAnimationFrame(drawFrames));
@@ -665,7 +763,7 @@ function syncUI(){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tpl]');
-  if(t){const tp=TEMPLATES.find(x=>x.id===t.dataset.tpl);cfg=merge(cfg,clone(tp.set));tplId=tp.id;render();return}
+  if(t){const tp=TEMPLATES.find(x=>x.id===t.dataset.tpl);cfg=merge(cfg,clone(tp.set));cfg.layout=null;editMode=false;tplId=tp.id;render();return}
   const fb=e.target.closest('.frames button');
   if(fb){cfg.frame[fb.parentElement.dataset.frame]=fb.dataset.v;tplId=null;render();return}
   const sb=e.target.closest('[data-seg] button');
