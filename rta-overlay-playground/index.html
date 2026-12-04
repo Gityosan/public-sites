@@ -102,6 +102,11 @@ select,input[type=text],input[type=number]{width:100%;font:inherit;color:var(--u
 .list .lr{display:flex;gap:6px;align-items:center}
 .list .lr input{flex:1;min-width:0}
 .list .lr button{flex:none;width:32px;padding:6px 0}
+.ipick{display:flex;gap:10px;align-items:flex-start}
+.ipick .ipv{flex:none;width:48px;height:48px;object-fit:contain;border:1px solid var(--ui-line);border-radius:6px;background:repeating-conic-gradient(#2b2f3c 0 25%,#202431 0 50%) 0 0/12px 12px}
+.ipick .ipv.none{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ui-dim)}
+.ipick .ipc{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.ipick input[type=file]{max-width:100%;color:var(--ui-dim);font-size:12px}
 .item{border:1px solid var(--ui-line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--ui-raise)}
 .item .ih{display:flex;justify-content:space-between;align-items:center;color:var(--ui-dim);font-size:11px}
 .item .ih button{padding:2px 8px}
@@ -184,7 +189,7 @@ select,input[type=text],input[type=number]{width:100%;font:inherit;color:var(--u
 .ov .info.labeltop .fi b{font-size:calc(var(--bh)*.27)}
 .ov .info.labeltop .fi .l1{display:flex;align-items:baseline;gap:24px}
 .ov .info.labeltop .fi.live{align-items:center}
-.ov .fi em svg.fl,.ov .fi em img.fl{height:1.6em;width:auto;vertical-align:-.42em;margin-right:.35em}
+.ov .fi em svg.fl,.ov .fi em img.fl{height:var(--fl,1.6em);width:auto;vertical-align:calc((1em - var(--fl,1.6em))/2 - .12em);margin-right:.35em}
 .ov .fimg{position:absolute;inset:0;pointer-events:none;z-index:1}
 .ov img.fimg{width:100%;height:100%;object-fit:fill}
 /* playground-only */
@@ -491,7 +496,7 @@ function boxHTML(b){
   const p=b.p,r=px(b),flat=b.frame==='shadow'||b.frame==='shadow-up',orn=b.frame==='baroque'||b.frame==='topline';
   const fx=b.frame==='shadow'?' fx-shadow':b.frame==='shadow-up'?' fx-up':'';
   const fill=flat?' data-fill="raise"':'';
-  const head=(cls,extra='')=>`<div class="bx ${b.type}${cls}${fx}${orn?' orn':''}" data-id="${b.id}" data-frame="${b.frame}" style="${posStyle(b)}"${extra}>`;
+  const head=(cls,extra='')=>`<div class="bx ${b.type}${cls}${fx}${orn?' orn':''}" data-id="${b.id}" data-frame="${b.frame}" style="${posStyle(b)}${b.type==='info'?`;--fl:${p.iconSize||1.6}em`:''}"${extra}>`;
   if(b.type==='panel'){
     const big=r.w>=900;
     const title=`<div class="pn-title">${wing()}<i>${ST}</i><span class="t">${esc(p.title)}</span><i>${ST}</i>${wing(1)}</div>`;
@@ -673,7 +678,9 @@ function renderInsp(){
   }
   if(b.type==='info'){
     h+=field('並び',segP('layout',[['row','横一列'],['labeltop','見出しを上に']],p.layout))
-      +field('見出しの前のアイコン',segP('icon',[['none','なし'],['svg','ユリの紋章'],['image','画像']],p.icon)+(p.icon==='image'?`<input id="i-icon" type="file" accept="image/*" data-act="icon">`:''))
+      +field('見出しの横のマーク',segP('icon',[['none','なし'],['svg','ユリの紋章'],['image','画像']],p.icon)
+        +`<div class="ipick">${p.iconImg?`<img class="ipv" src="${p.iconImg}" alt="今の画像">`:'<span class="ipv none">画像なし</span>'}<div class="ipc"><label for="i-icon" class="lbl">画像を選ぶと、マークがその画像に差し替わります（背景が透過したPNG推奨）</label><input id="i-icon" type="file" accept="image/*" data-act="icon">${p.iconImg?'<button class="btn" type="button" data-act="iconclear">画像を外す</button>':''}</div></div>`
+        +(p.icon!=='none'?`<div class="rng"><label for="i-isz">マークの大きさ</label><output>${Math.round((p.iconSize||1.6)*100)}%</output><input id="i-isz" type="range" min="0.8" max="3" step="0.1" data-p="iconSize" value="${p.iconSize||1.6}"></div>`:''))
       +field('左のロゴ枠',segP('logo',[['none','なし'],['navy','紺の空欄'],['hole','透過の穴']],p.logo))
       +`<div class="row"><span class="lbl">項目</span><div class="list">${p.items.map((it,i)=>`<div class="item"><div class="ih">項目 ${i+1}${p.items.length>1?`<button class="btn" type="button" data-idel="${i}">削除</button>`:''}</div>
         <input type="text" id="i-it${i}l" data-it="${i}" data-itk="label" aria-label="項目 ${i+1} の見出し" placeholder="見出し" value="${esc(it.label)}">
@@ -709,14 +716,14 @@ insp.addEventListener('input',e=>{
   if(t.dataset.name){b.name=t.value;tplId=null;render();return}
   if(t.dataset.g){const k=t.dataset.g,n=parseInt(t.value,10);if(isNaN(n))return;const r={gx:b.gx,gy:b.gy,gw:b.gw,gh:b.gh};r[k]=n;Object.assign(b,clampR(r,k==='gx'||k==='gy'));tplId=null;render();return}
   if(t.dataset.f){b.fimg=Object.assign({},FIMG,b.fimg||{});const k=t.dataset.f;b.fimg[k]=t.type==='checkbox'?t.checked:+t.value;if(t.type==='range'&&t.previousElementSibling)t.previousElementSibling.textContent=t.value+'px';tplId=null;render();return}
-  if(t.dataset.p){const k=t.dataset.p;b.p[k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;if(t.type==='range'&&t.previousElementSibling)t.previousElementSibling.textContent=t.value+'秒';tplId=null;render();if(t.type==='checkbox')renderInsp();return}
+  if(t.dataset.p){const k=t.dataset.p;b.p[k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;if(t.type==='range'&&t.previousElementSibling)t.previousElementSibling.textContent=k==='iconSize'?Math.round(t.value*100)+'%':t.value+'秒';tplId=null;render();if(t.type==='checkbox')renderInsp();return}
   if(t.dataset.mi!=null){b.p.messages[+t.dataset.mi]=t.value;render();rtaRotate(stage,b.p.messages.filter(m=>m.trim()).indexOf(t.value.trim())>0?b.p.messages.filter(m=>m.trim()).indexOf(t.value.trim()):0);return}
   if(t.dataset.it!=null){const it=b.p.items[+t.dataset.it];it[t.dataset.itk]=t.type==='checkbox'?t.checked:t.value;render();if(t.type==='checkbox')renderInsp();return}
 });
 insp.addEventListener('change',e=>{
   const t=e.target,b=sel&&byId(sel);if(!b||!['icon','fimg'].includes(t.dataset.act))return;
   const f=t.files&&t.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{if(t.dataset.act==='icon'){b.p.iconImg=r.result;say('アイコン画像を反映しました')}else{b.fimg=Object.assign({},FIMG,b.fimg||{},{src:r.result});say('枠の画像を反映しました')}tplId=null;render();renderInsp()};r.readAsDataURL(f);
+  r.onload=()=>{if(t.dataset.act==='icon'){b.p.iconImg=r.result;b.p.icon='image';say('マークを画像に差し替えました')}else{b.fimg=Object.assign({},FIMG,b.fimg||{},{src:r.result});say('枠の画像を反映しました')}tplId=null;render();renderInsp()};r.readAsDataURL(f);
 });
 insp.addEventListener('click',e=>{
   const b=sel&&byId(sel);if(!b)return;
@@ -728,6 +735,7 @@ insp.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(!a||a.tagName==='INPUT')return;
   const act=a.dataset.act;
   if(act==='close')select(null);
+  if(act==='iconclear'){b.p.iconImg='';if(b.p.icon==='image')b.p.icon='svg';tplId=null;render();renderInsp();say('画像を外しました')}
   if(act==='madd'){b.p.messages.push('');render();renderInsp();const l=insp.querySelectorAll('[data-mi]');l[l.length-1].focus()}
   if(act==='iadd'){b.p.items.push({label:'見出し',value:'内容',value2:'',live:false});render();renderInsp()}
 });
